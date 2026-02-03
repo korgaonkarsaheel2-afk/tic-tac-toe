@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  background: linear-gradient(120deg, #f8b6c8, #ffd1dc, #f8b6c8);
+  background-size: 300% 300%;
+  animation: sparkle 6s infinite;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@keyframes sparkle {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.hidden { display: none; }
+
+.screen {
+  text-align: center;
+}
+
+button {
+  background: #d63384;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 16px;
+  margin: 6px;
+  cursor: pointer;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, 90px);
+  gap: 10px;
+  justify-content: center;
+  margin: 20px auto;
+}
+
+.cell {
+  width: 90px;
+  height: 90px;
+  background: #c2185b;
+  border-radius: 14px;
+  font-size: 40px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#oldman {
+  font-size: 80px;
+}
+
+#message {
+  font-size: 18px;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <div id="oldman">👴</div>
+  <h1>Welcome</h1>
+  <button id="startBtn">New Game</button>
+  <button id="settingsBtn">Settings</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen hidden">
+  <div id="board"></div>
+  <div id="message"></div>
+  <button id="resetBtn">Reset</button>
+  <button id="homeBtn">Home</button>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="screen hidden">
+  <h2>Settings</h2>
+  <button id="reset2Btn">Reset Game</button>
+  <button id="soundBtn">Mute / Unmute Sound</button>
+  <button id="home2Btn">Home</button>
+</div>
+
+<script>
+let board = ["","","","","","","","",""];
+let current = "🐷";
+let active = true;
+let soundOn = true;
+
+const winLines = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+const boardDiv = document.getElementById("board");
+const message = document.getElementById("message");
+
+function beep(freq) {
+  if (!soundOn) return;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator();
+  osc.frequency.value = freq;
+  osc.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.15);
+}
+
+function show(screenId) {
+  ["home","game","settings"].forEach(id =>
+    document.getElementById(id).classList.add("hidden")
+  );
+  document.getElementById(screenId).classList.remove("hidden");
+}
+
+function drawBoard() {
+  boardDiv.innerHTML = "";
+  board.forEach((v,i) => {
+    const d = document.createElement("div");
+    d.className = "cell";
+    d.textContent = v;
+    d.onclick = () => play(i);
+    boardDiv.appendChild(d);
+  });
+}
+
+function play(i) {
+  if (!active || board[i]) return;
+
+  board[i] = current;
+  beep(current === "🐷" ? 300 : 600);
+  drawBoard();
+
+  if (checkWin()) {
+    message.textContent = "You won, YOU FAGG get a life!";
+    beep(900);
+    active = false;
+    return;
+  }
+
+  if (board.every(c => c)) {
+    message.textContent = "It's a draw,YA'LL ARE RETARDED!";
+    active = false;
+    return;
+  }
+
+  current = current === "🐷" ? "🐸" : "🐷";
+}
+
+function checkWin() {
+  return winLines.some(line =>
+    line.every(i => board[i] === current)
+  );
+}
+
+function resetGame() {
+  board = ["","","","","","","","",""];
+  current = "🐷";
+  active = true;
+  message.textContent = "";
+  drawBoard();
+}
+
+/* BUTTON WIRING (THIS FIXES THE BUG) */
+document.getElementById("startBtn").onclick = () => {
+  show("game");
+  resetGame();
+};
+
+document.getElementById("settingsBtn").onclick = () => show("settings");
+document.getElementById("homeBtn").onclick = () => show("home");
+document.getElementById("home2Btn").onclick = () => show("home");
+document.getElementById("resetBtn").onclick = resetGame;
+document.getElementById("reset2Btn").onclick = resetGame;
+
+document.getElementById("soundBtn").onclick = () => {
+  soundOn = !soundOn;
+  alert(soundOn ? "Sound On" : "Sound Muted");
+};
+</script>
+
+</body>
+</html>
